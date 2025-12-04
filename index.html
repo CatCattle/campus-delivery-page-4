@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园快递订单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f0f7ff;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            background-image: linear-gradient(to bottom right, #e6f7ff, #f0f8ff);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 120, 215, 0.15);
+            overflow: hidden;
+            padding: 30px;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .header h1 {
+            color: #0066cc;
+            font-size: 32px;
+            margin-bottom: 10px;
+            position: relative;
+            display: inline-block;
+            transition: all 0.5s ease;
+        }
+        
+        .header h1:after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 10%;
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(to right, #0066cc, #00aaff);
+            border-radius: 3px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 18px;
+        }
+        
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .order-item {
+            background: #f8faff;
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid #0066cc;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            position: relative;
+        }
+        
+        .order-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 102, 204, 0.1);
+        }
+        
+        .order-item.completed {
+            border-left-color: #00cc66;
+            background: #f0fff8;
+        }
+        
+        .order-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #0066cc;
+            margin-bottom: 5px;
+        }
+        
+        .order-recipient {
+            font-size: 24px;
+            color: #333;
+            font-weight: bold;
+            text-align: center;
+            width: 100%;
+            margin-top: 5px;
+        }
+        
+        .order-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 32px;
+            color: #ff4444;
+            font-weight: bold;
+        }
+        
+        .order-info {
+            background: #f8faff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #0066cc;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e6f0ff;
+        }
+        
+        .info-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #0066cc;
+            font-size: 18px;
+        }
+        
+        .info-value {
+            color: #333;
+            font-size: 18px;
+        }
+        
+        .status-message {
+            text-align: center;
+            font-size: 22px;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f0f8ff;
+            color: #0066cc;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease;
+        }
+        
+        .status-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 15px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+        
+        .btn-accept {
+            background: linear-gradient(to right, #0066cc, #00aaff);
+            color: white;
+        }
+        
+        .btn-accept:hover {
+            background: linear-gradient(to right, #0055aa, #0099ee);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 102, 204, 0.3);
+        }
+        
+        .btn-reject {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .btn-reject:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-back {
+            background: linear-gradient(to right, #00cc66, #00ff99);
+            color: white;
+        }
+        
+        .btn-back:hover {
+            background: linear-gradient(to right, #00aa55, #00dd88);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 204, 102, 0.3);
+        }
+        
+        .success-message {
+            text-align: center;
+            font-size: 26px;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            background: linear-gradient(to right, #00cc66, #00ff99);
+            color: white;
+            font-weight: 600;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.5s ease;
+        }
+        
+        .success-message.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .campus-icon {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .campus-icon div {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #0066cc, #00aaff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 42px;
+            box-shadow: 0 5px 15px rgba(0, 102, 204, 0.3);
+            transition: all 0.5s ease;
+        }
+        
+        .decoration {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0066cc, #00aaff);
+            opacity: 0.1;
+            z-index: -1;
+        }
+        
+        .decoration-1 {
+            top: -50px;
+            right: -50px;
+        }
+        
+        .decoration-2 {
+            bottom: -50px;
+            left: -50px;
+        }
+        
+        .completion-message {
+            text-align: center;
+            font-size: 24px;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            background: linear-gradient(to right, #00cc66, #00ff99);
+            color: white;
+            font-weight: 600;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.5s ease;
+        }
+        
+        .completion-message.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="decoration decoration-1"></div>
+        <div class="decoration decoration-2"></div>
+        
+        <!-- 首页 -->
+        <div id="homePage">
+            <div class="header">
+                <div class="campus-icon">
+                    <div>📦</div>
+                </div>
+                <h1>校园快递订单</h1>
+                <p>请选择要处理的订单</p>
+            </div>
+            
+            <div class="order-list">
+                <div class="order-item" id="order1">
+                    <div class="order-title">订单1</div>
+                    <div class="order-recipient">林老师的快递</div>
+                    <div class="order-status" id="order1Status"></div>
+                </div>
+            </div>
+            
+            <div class="completion-message" id="completionMessage"></div>
+        </div>
+        
+        <!-- 订单详情页 -->
+        <div id="orderPage" style="display: none;">
+            <div class="header">
+                <div class="campus-icon">
+                    <div id="icon">📦</div>
+                </div>
+                <h1 id="pageTitle">校园快递订单</h1>
+                <p id="pageSubtitle">请确认您的订单信息</p>
+            </div>
+            
+            <div class="order-info">
+                <div class="info-item">
+                    <span class="info-label">收件人姓名：</span>
+                    <span class="info-value" id="orderName">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">收件人手机尾号：</span>
+                    <span class="info-value" id="orderPhone">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">快递数量：</span>
+                    <span class="info-value">1个</span>
+                </div>
+            </div>
+            
+            <div class="button-group" id="buttonGroup">
+                <button class="btn btn-accept" id="acceptBtn">接收</button>
+                <button class="btn btn-reject" id="rejectBtn">不接收</button>
+            </div>
+        </div>
+        
+        <!-- 订单已接收页面 -->
+        <div id="receivedPage" style="display: none;">
+            <div class="header">
+                <div class="campus-icon">
+                    <div id="receivedIcon">📦</div>
+                </div>
+                <h1 id="receivedTitle">订单已接收</h1>
+                <p id="receivedSubtitle">您的订单已成功接收</p>
+            </div>
+            
+            <div class="order-info">
+                <div class="info-item">
+                    <span class="info-label">收件人姓名：</span>
+                    <span class="info-value" id="receivedName">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">收件人手机尾号：</span>
+                    <span class="info-value" id="receivedPhone">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">快递数量：</span>
+                    <span class="info-value">1个</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">订单状态：</span>
+                    <span class="info-value" style="color: #00cc66; font-weight: bold;">已接收</span>
+                </div>
+            </div>
+            
+            <div class="success-message show">
+                订单已成功接收！<br>
+                快递将尽快为您配送
+            </div>
+            
+            <div class="button-group">
+                <button class="btn btn-back" id="backBtn">返回首页</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 页面元素
+            const homePage = document.getElementById('homePage');
+            const orderPage = document.getElementById('orderPage');
+            const receivedPage = document.getElementById('receivedPage');
+            
+            const pageTitle = document.getElementById('pageTitle');
+            const pageSubtitle = document.getElementById('pageSubtitle');
+            const orderName = document.getElementById('orderName');
+            const orderPhone = document.getElementById('orderPhone');
+            
+            const receivedTitle = document.getElementById('receivedTitle');
+            const receivedSubtitle = document.getElementById('receivedSubtitle');
+            const receivedName = document.getElementById('receivedName');
+            const receivedPhone = document.getElementById('receivedPhone');
+            const receivedIcon = document.getElementById('receivedIcon');
+            
+            const buttonGroup = document.getElementById('buttonGroup');
+            const icon = document.getElementById('icon');
+            const backBtn = document.getElementById('backBtn');
+            
+            // 订单状态元素
+            const order1Status = document.getElementById('order1Status');
+            const completionMessage = document.getElementById('completionMessage');
+            
+            // 订单数据 - 已修改为林老师，手机尾号4443，快递数量1个
+            const orders = {
+                1: { name: "林老师", phone: "4443", completed: false }
+            };
+            
+            let currentOrder = 1; // 只有一个订单，始终为1
+            
+            // 初始化首页
+            updateHomePage();
+            
+            // 订单点击事件
+            document.getElementById('order1').addEventListener('click', function() {
+                currentOrder = 1;
+                showOrderPage();
+            });
+            
+            // 接收按钮点击事件
+            document.getElementById('acceptBtn').addEventListener('click', function() {
+                handleAccept();
+            });
+            
+            // 不接收按钮点击事件
+            document.getElementById('rejectBtn').addEventListener('click', function() {
+                handleReject();
+            });
+            
+            // 返回首页按钮点击事件
+            backBtn.addEventListener('click', function() {
+                showHomePage();
+            });
+            
+            // 处理接收按钮点击
+            function handleAccept() {
+                showReceivedPage();
+            }
+            
+            // 处理不接收按钮点击
+            function handleReject() {
+                // 更新订单详情页标题和图标
+                pageTitle.textContent = '订单已取消';
+                pageSubtitle.textContent = '您已选择不接收此快递';
+                icon.textContent = '❌';
+                icon.style.background = 'linear-gradient(135deg, #ff4444, #ff8888)';
+                
+                // 显示状态消息
+                const newStatus = document.createElement('div');
+                newStatus.className = 'status-message show';
+                newStatus.textContent = '订单已取消，如有疑问请联系客服';
+                
+                // 替换按钮组
+                buttonGroup.innerHTML = '';
+                buttonGroup.appendChild(newStatus);
+                
+                // 标记订单为已完成
+                orders[currentOrder].completed = true;
+            }
+            
+            // 显示订单详情页
+            function showOrderPage() {
+                homePage.style.display = 'none';
+                orderPage.style.display = 'block';
+                receivedPage.style.display = 'none';
+                
+                // 重置页面状态
+                pageTitle.textContent = '校园快递订单';
+                pageSubtitle.textContent = '请确认您的订单信息';
+                icon.textContent = '📦';
+                icon.style.background = 'linear-gradient(135deg, #0066cc, #00aaff)';
+                orderName.textContent = orders[currentOrder].name;
+                orderPhone.textContent = orders[currentOrder].phone;
+                
+                // 重置按钮
+                buttonGroup.innerHTML = '';
+                const acceptBtn = document.createElement('button');
+                acceptBtn.className = 'btn btn-accept';
+                acceptBtn.textContent = '接收';
+                acceptBtn.id = 'acceptBtn';
+                
+                const rejectBtn = document.createElement('button');
+                rejectBtn.className = 'btn btn-reject';
+                rejectBtn.textContent = '不接收';
+                rejectBtn.id = 'rejectBtn';
+                
+                buttonGroup.appendChild(acceptBtn);
+                buttonGroup.appendChild(rejectBtn);
+                
+                // 重新绑定事件
+                document.getElementById('acceptBtn').addEventListener('click', handleAccept);
+                document.getElementById('rejectBtn').addEventListener('click', handleReject);
+            }
+            
+            // 显示订单已接收页面
+            function showReceivedPage() {
+                homePage.style.display = 'none';
+                orderPage.style.display = 'none';
+                receivedPage.style.display = 'block';
+                
+                // 设置接收页信息
+                receivedTitle.textContent = '订单已接收';
+                receivedSubtitle.textContent = '您的订单已成功接收';
+                receivedIcon.textContent = '✓';
+                receivedIcon.style.background = 'linear-gradient(135deg, #00cc66, #00ff99)';
+                receivedName.textContent = orders[currentOrder].name;
+                receivedPhone.textContent = orders[currentOrder].phone;
+                
+                // 标记订单为已完成
+                orders[currentOrder].completed = true;
+            }
+            
+            // 显示首页
+            function showHomePage() {
+                homePage.style.display = 'block';
+                orderPage.style.display = 'none';
+                receivedPage.style.display = 'none';
+                updateHomePage();
+            }
+            
+            // 更新首页状态
+            function updateHomePage() {
+                // 更新订单状态 - 使用红色对钩
+                order1Status.textContent = orders[1].completed ? '✓' : '';
+                
+                // 更新订单样式
+                document.getElementById('order1').className = orders[1].completed ? 'order-item completed' : 'order-item';
+                
+                // 检查是否订单已完成
+                if (orders[1].completed) {
+                    completionMessage.textContent = '恭喜完成任务！';
+                    completionMessage.classList.add('show');
+                } else {
+                    completionMessage.classList.remove('show');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
